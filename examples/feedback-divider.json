@@ -1,0 +1,9 @@
+{
+  "_comment": "Feedback divider for a 5V regulator, Vref 0.6V. Fix the bottom resistor R2 to set divider current, solve the top resistor R1, snap to E96, verify Vout within 2%, and check it never exceeds a 5.5V abs-max limit.",
+  "formula": "Vout = Vref*(1 + R1/R2)",
+  "solve_for": "R1",
+  "knowns": { "Vout": 5.0, "Vref": 0.6, "R2": 12100 },
+  "series": "E96",
+  "verify": { "target": "Vout", "ideal": 5.0, "tol_pct": 2.0 },
+  "limits": [ { "expr": "Vout", "min": 0.0, "max": 5.5 } ]
+}

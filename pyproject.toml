@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eseries-solver"
+version = "0.1.0"
+description = "Deterministic component-value solver — solve a formula, snap to E-series, verify against datasheet limits. The LLM never types a number."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+keywords = ["electronics", "eda", "schematic", "e-series", "iec-60063", "resistor", "component-value", "sympy"]
+dependencies = ["sympy>=1.9"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+eseries-solve = "eseries_solver.cli:main"
+
+[tool.setuptools]
+packages = ["eseries_solver"]

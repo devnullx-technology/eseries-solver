@@ -1,0 +1,8 @@
+{
+  "_comment": "RC low-pass cutoff. Fix C = 100nF, target fc = 1591.5 Hz, solve R, snap to E96, verify the achieved cutoff within 5%.",
+  "formula": "fc = 1 / (2*pi*R*C)",
+  "solve_for": "R",
+  "knowns": { "fc": 1591.5, "C": 100e-9, "pi": 3.141592653589793 },
+  "series": "E96",
+  "verify": { "target": "1 / (2*pi*R*C)", "ideal": 1591.5, "tol_pct": 5.0 }
+}

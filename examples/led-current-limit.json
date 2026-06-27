@@ -1,0 +1,8 @@
+{
+  "_comment": "Current-limit resistor for an LED. 3.3V rail, 2.0V forward drop, target 10mA. Solve R, snap to E24, verify the achieved current within 10%.",
+  "formula": "Iled = (Vsupply - Vf) / R",
+  "solve_for": "R",
+  "knowns": { "Iled": 0.010, "Vsupply": 3.3, "Vf": 2.0 },
+  "series": "E24",
+  "verify": { "target": "(Vsupply - Vf) / R", "ideal": 0.010, "tol_pct": 10.0 }
+}
