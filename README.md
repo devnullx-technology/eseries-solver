@@ -1,6 +1,9 @@
-# schematic-forge
+# eseries-solver
 
 **Automating the path from datasheet → schematic → PCB — one deterministic, verifiable step at a time.**
+
+Named for its first solid module (the E-series value solver); the project's scope is the whole
+datasheet→PCB chain below.
 
 The goal of this project is to take a board from a list of parts to a fab-ready design with as
 little human last-mile as possible. The method is the opposite of "ask an LLM to draw a
