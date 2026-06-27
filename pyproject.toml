@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
 keywords = ["electronics", "eda", "schematic", "e-series", "iec-60063", "resistor", "component-value", "sympy"]
-dependencies = ["sympy>=1.9"]
+dependencies = ["sympy>=1.9", "jsonschema>=4.0"]
 
 [project.optional-dependencies]
 test = ["pytest>=7"]

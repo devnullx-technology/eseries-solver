@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PartRecord",
+  "description": "Per-MPN structured datasheet record. The L5-intent record: not just pins/footprint, but the REQUIRED support circuit and the abs-max envelope that ERC/value-checks need. One file per manufacturer part number.",
+  "type": "object",
+  "required": ["mpn", "manufacturer", "category", "source"],
+  "properties": {
+    "mpn": { "type": "string", "description": "Manufacturer part number (the DB key). e.g. TPS62840DLCR" },
+    "manufacturer": { "type": "string" },
+    "category": { "type": "string", "description": "regulator-buck | regulator-ldo | mcu | soc | mosfet | connector | sensor | ... " },
+    "description": { "type": "string" },
+    "package": { "type": "string", "description": "e.g. SOT-23-6, QFN-32, BGA-... " },
+
+    "source": {
+      "type": "object",
+      "required": ["datasheet_url", "extracted_on"],
+      "properties": {
+        "datasheet_url": { "type": "string" },
+        "datasheet_rev": { "type": "string" },
+        "extracted_on": { "type": "string", "description": "ISO date" },
+        "extractor_version": { "type": "string" },
+        "confidence": { "type": "string", "enum": ["high", "medium", "low"], "description": "overall extraction confidence" }
+      }
+    },
+
+    "abs_max": {
+      "type": "array",
+      "description": "Absolute Maximum Ratings — the envelope ERC power-tree check uses (rail must never exceed a pin's abs-max).",
+      "items": {
+        "type": "object",
+        "properties": {
+          "param": { "type": "string", "description": "e.g. VIN, VGS, Tj" },
+          "min": { "type": ["number", "null"] },
+          "max": { "type": ["number", "null"] },
+          "unit": { "type": "string" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+
+    "recommended_operating": {
+      "type": "array",
+      "description": "Recommended Operating Conditions — the normal-use envelope.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "param": { "type": "string" },
+          "min": { "type": ["number", "null"] },
+          "typ": { "type": ["number", "null"] },
+          "max": { "type": ["number", "null"] },
+          "unit": { "type": "string" }
+        }
+      }
+    },
+
+    "pins": {
+      "type": "array",
+      "description": "Pin map with electrical type — drives ERC.",
+      "items": {
+        "type": "object",
+        "required": ["num", "name", "type"],
+        "properties": {
+          "num": { "type": "string", "description": "pin number/ball id, e.g. 1, A3" },
+          "name": { "type": "string", "description": "e.g. VIN, EN, FB, GND, SW" },
+          "type": { "type": "string", "enum": ["power_in", "power_out", "ground", "input", "output", "io", "analog", "open_drain", "passive", "nc"] },
+          "function": { "type": "string" }
+        }
+      }
+    },
+
+    "required_support": {
+      "type": "array",
+      "description": "THE L5 PAYLOAD. Each support component the datasheet mandates/recommends around this part, with the pins it attaches to and the value rule. This is what lets a build tool add the correct sub-circuit and what a value-check validates against.",
+      "items": {
+        "type": "object",
+        "required": ["component", "between", "necessity"],
+        "properties": {
+          "component": { "type": "string", "description": "capacitor | resistor | inductor | diode | crystal | ferrite" },
+          "role": { "type": "string", "description": "input_decoupling | output_cap | bypass | feedback_divider | enable_pullup | bootstrap_cap | snubber | current_limit_R | pullup | pulldown | ..." },
+          "between": {
+            "type": "array",
+            "description": "pin names the component connects between, e.g. ['VIN','GND']",
+            "items": { "type": "string" }
+          },
+          "necessity": { "type": "string", "enum": ["mandatory", "recommended", "optional", "conditional"] },
+          "value": {
+            "type": "object",
+            "description": "Either a fixed datasheet value, OR a formula/intent if it depends on the design point (the F2 value-selection case).",
+            "properties": {
+              "fixed": { "type": "string", "description": "e.g. '10uF', '0.1uF X7R' — when datasheet gives a concrete recommended value" },
+              "min": { "type": "string" },
+              "max": { "type": "string" },
+              "formula": { "type": "string", "description": "e.g. 'Vout = 0.6 * (1 + R1/R2)' — when value is design-point dependent. The solver layer computes the actual value." },
+              "depends_on": { "type": "array", "items": { "type": "string" }, "description": "design params the value depends on, e.g. ['Vout','Iload']" },
+              "note": { "type": "string" }
+            }
+          },
+          "source_section": { "type": "string", "description": "where in datasheet this came from, e.g. 'Typical Application Fig 8.2' — for audit" }
+        }
+      }
+    },
+
+    "typical_application": {
+      "type": "object",
+      "description": "The reference design the datasheet shows, with ITS operating point (so we know the example values are for THAT point, not ours).",
+      "properties": {
+        "operating_point": { "type": "string", "description": "e.g. 'Vin=5V, Vout=3.3V, Iout=2A'" },
+        "bom": { "type": "array", "items": { "type": "object", "properties": { "ref": {"type":"string"}, "value": {"type":"string"}, "role": {"type":"string"} } } },
+        "figure_ref": { "type": "string" }
+      }
+    },
+
+    "open_questions": {
+      "type": "array",
+      "description": "What the extractor could NOT resolve and a human/vision pass must check. NEVER silently drop — flag it.",
+      "items": { "type": "string" }
+    }
+  }
+}
